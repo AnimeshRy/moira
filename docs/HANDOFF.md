@@ -109,6 +109,17 @@ and the premise is wrong:
 So it is a **report**: `photos.CloudOnly()` returns count and would-be bytes,
 and the home screen states plainly that it is not reclaimable over USB.
 
+## Windows
+
+- Verified on Windows with Apple Devices plus the jrjr libimobiledevice build:
+  `devices`, `info` and the `blackmagic` export. The phone tools only connect
+  while Apple Devices is open.
+- `toolPath()` looks next to the executable first.
+- `Pull` runs `afcclient` inside the destination folder with a bare file name, to
+  avoid non-ASCII full paths in arguments.
+- Blackmagic Camera's bundle id is `com.blackmagic-design.DaVinciCamera`;
+  recordings are in `/Documents/Media` (`afcclient --documents`).
+
 ## afcclient gotchas
 
 - **Exits 0 on failure** (prints `Error: ... Not found (8)`). `idevice.Pull`

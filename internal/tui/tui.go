@@ -546,7 +546,7 @@ func (m Model) View() string {
 		}
 		body := fmt.Sprintf("%s\n\n%s\n  %d items, %s\n  from  %s\n  to    %s\n\n%s\n\n%s",
 			title.Render("Export?"),
-			warn.Render("Moira will COPY these files to your Mac. Nothing on the iPhone is changed or deleted."),
+			warn.Render("Moira will COPY these files to your computer. Nothing on the iPhone is changed or deleted."),
 			len(m.toCopy), human(bytes), m.dev.Name, m.dstDir,
 			dim.Render("Existing files are never overwritten (same size = skipped).\n  Items marked ☁ iCloud only are not on the phone and will be reported as failed."),
 			"Press "+ok.Render("y")+" to copy, any other key to go back.")
@@ -574,7 +574,7 @@ func (m Model) View() string {
 			}
 			fmt.Fprintf(b, "  %s %s\n", bad.Render("✗"), e)
 		}
-		fmt.Fprintf(b, "\n%s", dim.Render("Verify the files on your Mac before deleting anything on the phone. Any key to continue."))
+		fmt.Fprintf(b, "\n%s", dim.Render("Verify the files on your computer before deleting anything on the phone. Any key to continue."))
 		return appBox.Render(b.String())
 	}
 	return ""

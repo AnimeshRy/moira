@@ -70,7 +70,33 @@ make build          # → ./moira
 ./moira
 ```
 
-macOS is the tested platform; Linux should work wherever libimobiledevice does. Windows is untested.
+macOS and Windows have been used with a real iPhone. Linux should work wherever libimobiledevice does, but is untested.
+
+### Windows
+
+Moira runs natively on Windows; WSL is not needed. You need three things:
+
+1. **Apple's USB driver.** Install [Apple Devices](https://apps.microsoft.com/detail/9np83lwlpz9k) from the Microsoft Store. Don't replace the iPhone's driver with Zadig or libusb.
+2. **`moira.exe`.** With Go installed, run this in PowerShell from the cloned repository:
+   ```powershell
+   go build -o moira.exe ./cmd/moira
+   ```
+   From macOS, Linux or WSL, `make windows` cross-compiles the same file.
+3. **The libimobiledevice tools, including `afcclient.exe`.** There is no official Windows download. Moira has been used with release `v20261213-74585f8` of the community build [jrjr/libimobiledevice-windows](https://github.com/jrjr/libimobiledevice-windows). It is third-party software that gets access to your phone, so decide whether you trust it. Unzip it into the folder that holds `moira.exe`; Moira looks there before `PATH`.
+
+Then plug in the iPhone, unlock it, open **Apple Devices**, tap **Trust**, and leave the app open:
+
+```powershell
+.\moira.exe devices
+.\moira.exe -out D:\iPhone
+```
+
+| Symptom | Fix |
+|---|---|
+| `idevice_id not found` | The tools are not next to `moira.exe` or on `PATH` |
+| `Unable to retrieve device list!` | Open Apple Devices and keep it open; unlock the phone |
+
+The photo library copy is cached in `%LocalAppData%\moira\`. `.HEIC` and HEVC files may need Microsoft's HEIF and HEVC extensions to open.
 
 ## Usage
 
@@ -102,7 +128,7 @@ Nothing is copied until you confirm:
 ```console
    Export?
 
-   Moira will COPY these files to your Mac. Nothing on the iPhone is changed or deleted.
+   Moira will COPY these files to your computer. Nothing on the iPhone is changed or deleted.
      2 items, 4.5 MB
      from  Animesh's iPhone
      to    /Users/you/Pictures/Moira/Summer 2026
@@ -121,7 +147,7 @@ Then a progress bar, then a summary that tells you the truth:
      2 copied, 0 skipped (already there), 0 failed
      /Users/you/Pictures/Moira/Summer 2026
 
-   Verify the files on your Mac before deleting anything on the phone.
+   Verify the files on your computer before deleting anything on the phone.
 ```
 
 Originals are exported as-is — HEIC stays HEIC, MOV stays MOV. There is no conversion and no re-encode.
@@ -140,6 +166,17 @@ Originals are exported as-is — HEIC stays HEIC, MOV stays MOV. There is no con
 ```
 
 Files land under `~/Pictures/Moira/Documents/<path on the phone>/`. Directories are listed and browsable, but not exported recursively.
+
+### Blackmagic Camera recordings
+
+The Blackmagic Camera app keeps recordings in its own storage, not in the photo library, unless you save them there.
+
+```bash
+moira blackmagic              # lists the clips, then asks before copying
+moira -out DIR blackmagic     # copies to DIR/Blackmagic
+```
+
+Same rules as every export: `y` to confirm, size-checked, never overwrites, nothing changed on the phone.
 
 ### Choosing where files go
 
@@ -192,6 +229,7 @@ Those items are already offloaded — they use almost no space on the phone, whi
 | `moira` | Open the interactive browser |
 | `moira devices` | List connected, paired devices |
 | `moira info` | Print device, storage breakdown and battery health as text |
+| `moira blackmagic` | Copy Blackmagic Camera recordings to `<out>/Blackmagic` (asks first) |
 | `moira -out DIR` | Set the export root (default `~/Pictures/Moira`) |
 | `moira -udid UDID` | Target a specific device |
 

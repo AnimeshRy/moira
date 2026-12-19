@@ -114,6 +114,8 @@ func safeName(s string) string {
 		}
 		return r
 	}, strings.TrimSpace(s))
+	// Windows silently drops trailing dots and spaces from folder names.
+	s = strings.TrimRight(s, ". ")
 	if s == "" || s == "." || s == ".." {
 		return "album"
 	}

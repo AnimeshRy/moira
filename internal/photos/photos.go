@@ -77,7 +77,7 @@ func Open(ctx context.Context, udid string) (*Library, error) {
 
 // OpenFile opens an already-downloaded Photos.sqlite.
 func OpenFile(ctx context.Context, path string) (*Library, error) {
-	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro")
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?mode=ro")
 	if err != nil {
 		return nil, err
 	}
