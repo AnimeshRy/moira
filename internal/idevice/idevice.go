@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -35,7 +36,11 @@ func List(ctx context.Context) ([]Device, error) {
 // "DCIM/100APPLE/IMG_0001.HEIC") to local. afcclient exits 0 even when the
 // remote file is missing, so callers must verify the result with Stat/size.
 func Pull(ctx context.Context, udid, remote, local string) error {
-	out, err := run(ctx, "afcclient", "-u", udid, "get", "/"+strings.TrimPrefix(remote, "/"), local)
+	// afcclient runs inside the destination folder and gets a bare file name:
+	// Windows builds of it can mangle non-ASCII characters (an album title, say)
+	// in a full path passed as an argument.
+	args, p := target(udid, remote)
+	out, err := runIn(ctx, filepath.Dir(local), "afcclient", append(args, "get", p, filepath.Base(local))...)
 	if err != nil {
 		return err
 	}
@@ -49,12 +54,30 @@ func Pull(ctx context.Context, udid, remote, local string) error {
 }
 
 func run(ctx context.Context, name string, args ...string) (string, error) {
+	return runIn(ctx, "", name, args...)
+}
+
+// toolPath prefers a copy of the tool sitting next to the moira executable, so
+// a folder holding moira.exe and the libimobiledevice files works without
+// touching PATH.
+func toolPath(name string) string {
+	if exe, err := os.Executable(); err == nil {
+		if p, err := exec.LookPath(filepath.Join(filepath.Dir(exe), name)); err == nil {
+			return p
+		}
+	}
+	return name
+}
+
+func runIn(ctx context.Context, dir, name string, args ...string) (string, error) {
 	var buf bytes.Buffer
-	cmd := exec.CommandContext(ctx, name, args...)
+	path := toolPath(name)
+	cmd := exec.CommandContext(ctx, path, args...)
+	cmd.Dir = dir
 	cmd.Stdout, cmd.Stderr = &buf, &buf
 	if err := cmd.Run(); err != nil {
-		if _, lookErr := exec.LookPath(name); lookErr != nil {
-			return "", fmt.Errorf("%s not found: install libimobiledevice (brew install libimobiledevice)", name)
+		if _, lookErr := exec.LookPath(path); lookErr != nil {
+			return "", fmt.Errorf("%s not found: install libimobiledevice (see README)", name)
 		}
 		return "", fmt.Errorf("%s %s: %w: %s", name, strings.Join(args, " "), err, lastLine(buf.String()))
 	}

@@ -21,7 +21,7 @@ func main() {
 	udid := flag.String("udid", "", "device UDID (default: the only connected device)")
 	out := flag.String("out", filepath.Join(home, "Pictures", "Moira"), "export root directory")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: moira [flags] [devices|info]\n\n  moira          open the interactive browser\n  moira devices  list connected devices\n  moira info     print device, storage and battery details\n\nflags:\n")
+		fmt.Fprintf(os.Stderr, "usage: moira [flags] [devices|info|blackmagic]\n\n  moira          open the interactive browser\n  moira devices  list connected devices\n  moira info     print device, storage and battery details\n  moira blackmagic  copy Blackmagic Camera recordings\n\nflags:\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -67,6 +67,9 @@ func run(udid, out, cmd string) error {
 	}
 	if cmd == "info" {
 		return printInfo(dev)
+	}
+	if cmd == "blackmagic" {
+		return tui.ExportBlackmagic(context.Background(), dev.UDID, out, os.Stdin, os.Stdout)
 	}
 	m, err := tea.NewProgram(tui.New(dev, out), tea.WithAltScreen()).Run()
 	if err != nil {
